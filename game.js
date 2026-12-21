@@ -128,7 +128,7 @@ function defaultState() {
     credits: 500,
     level: 1,
     xp: 0,
-    collection: {}, // figureId -> { count: number, stars: number }
+    collection: {}, // figureId -> { tiers: { '1': count, ... } }
     recentFinds: [],
     opens: 0,
     fusions: 0,
@@ -144,11 +144,40 @@ function loadState() {
     const raw = localStorage.getItem('camoforge_save');
     if (raw) {
       const parsed = JSON.parse(raw);
-      // Merge with defaults for new fields
-      return { ...defaultState(), ...parsed };
+      const restored = { ...defaultState(), ...parsed };
+      // Migrate older saves ({count, stars}) to separate star tiers.
+      for (const [id, entry] of Object.entries(restored.collection || {})) {
+        if (entry && !entry.tiers) {
+          const count = Math.max(0, Number(entry.count) || 0);
+          const stars = Math.min(5, Math.max(1, Number(entry.stars) || 1));
+          entry.tiers = count ? { [stars]: count } : {};
+          delete entry.count;
+          delete entry.stars;
+        }
+        if (!entry || typeof entry.tiers !== 'object' || Array.isArray(entry.tiers)) {
+          restored.collection[id] = { tiers: {} };
+        }
+      }
+      return restored;
     }
   } catch (e) {}
   return defaultState();
+}
+
+function getTierCount(entry) {
+  if (!entry || !entry.tiers) return 0;
+  return Object.values(entry.tiers).reduce((sum, count) => sum + (Number(count) || 0), 0);
+}
+
+function getHighestTier(entry) {
+  if (!entry || !entry.tiers) return 0;
+  const tiers = Object.keys(entry.tiers).filter(t => Number(entry.tiers[t]) > 0).map(Number);
+  return tiers.length ? Math.max(...tiers) : 0;
+}
+
+function localDateKey() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 }
 
 function saveState() {
@@ -183,8 +212,9 @@ function updateHeader() {
   let total = 0;
   let unique = 0;
   for (const id in state.collection) {
-    total += state.collection[id].count;
-    if (state.collection[id].count > 0) unique++;
+    const count = getTierCount(state.collection[id]);
+    total += count;
+    if (count > 0) unique++;
   }
   document.getElementById('profile-total').textContent = total;
   document.getElementById('profile-unique').textContent = unique;
@@ -204,7 +234,7 @@ function updateHeader() {
   }
 
   // Daily / Bonus buttons
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDateKey();
   const dailyBtn = document.getElementById('daily-btn');
   if (dailyBtn) {
     if (state.dailyClaimed === today) {
@@ -294,9 +324,10 @@ function openCrate(crateId) {
 
   // Add to collection
   if (!state.collection[figure.id]) {
-    state.collection[figure.id] = { count: 0, stars: 1 };
+    state.collection[figure.id] = { tiers: {} };
   }
-  state.collection[figure.id].count += 1;
+  const tiers = state.collection[figure.id].tiers;
+  tiers[1] = (tiers[1] || 0) + 1;
 
   // XP
   const xpGain = {
@@ -346,7 +377,7 @@ function showOpenAnimation(crate, figure) {
     nameEl.textContent = figure.name;
     rarityEl.textContent = RARITIES[figure.rarity].name;
     rarityEl.className = 'rarity-badge ' + figure.rarity;
-    const stars = state.collection[figure.id].stars;
+    const stars = getHighestTier(state.collection[figure.id]) || 1;
     statsEl.textContent = `Stärke ${figure.power * stars} · Wert ${figure.value * stars} · ★${stars}`;
   }, 900);
 }
@@ -364,14 +395,13 @@ function renderCollection() {
 
   const items = FIGURES.map(fig => {
     const owned = state.collection[fig.id];
-    const has = owned && owned.count > 0;
+    const count = getTierCount(owned);
+    const has = count > 0;
     if (filter === 'owned' && !has) return '';
     if (filter === 'missing' && has) return '';
 
-    const stars = has ? owned.stars : 0;
-    const count = has ? owned.count : 0;
+    const stars = has ? getHighestTier(owned) : 0;
     const rarity = RARITIES[fig.rarity];
-
     const imgHtml = fig.image
       ? `<img class="figure-img" src="${fig.image}" alt="${fig.name}">`
       : `<div class="figure-img placeholder">${fig.name.charAt(0)}</div>`;
@@ -409,18 +439,21 @@ function renderFusion() {
 
   for (const id in state.collection) {
     const entry = state.collection[id];
-    if (entry.count >= 3 && entry.stars < 5) {
-      const fig = FIGURES.find(f => f.id === id);
-      if (fig) candidates.push({ fig, entry });
+    for (let tier = 1; tier < 5; tier++) {
+      const count = Number(entry.tiers?.[tier] || 0);
+      if (count >= 3) {
+        const fig = FIGURES.find(f => f.id === id);
+        if (fig) candidates.push({ fig, tier, count });
+      }
     }
   }
 
   if (candidates.length === 0) {
-    list.innerHTML = '<p class="empty">Keine fusionierbaren Figuren (brauche 3× gleiche Figur gleicher Stufe).</p>';
+    list.innerHTML = '<p class="empty">Keine fusionierbaren Figuren (3 gleiche Figuren auf derselben Sternstufe erforderlich).</p>';
     return;
   }
 
-  list.innerHTML = candidates.map(({ fig, entry }) => {
+  list.innerHTML = candidates.map(({ fig, tier, count }) => {
     const img = fig.image
       ? `<img src="${fig.image}" alt="">`
       : `<div class="placeholder-img">${fig.name.charAt(0)}</div>`;
@@ -429,33 +462,32 @@ function renderFusion() {
         ${img}
         <div class="fusion-info">
           <h4>${fig.name}</h4>
-          <p>×${entry.count} · Stufe ★${entry.stars} → ★${entry.stars + 1}</p>
+          <p>${count}× ★${tier} → 1× ★${tier + 1}</p>
         </div>
-        <button class="btn btn-primary fusion-btn" onclick="doFusion('${fig.id}')">Fusionieren</button>
+        <button class="btn btn-primary fusion-btn" onclick="doFusion('${fig.id}', ${tier})">Fusionieren</button>
       </div>
     `;
   }).join('');
 }
 
-function doFusion(figureId) {
+function doFusion(figureId, tier) {
   const entry = state.collection[figureId];
-  if (!entry || entry.count < 3 || entry.stars >= 5) {
+  const count = Number(entry?.tiers?.[tier] || 0);
+  if (!entry || count < 3 || tier < 1 || tier >= 5) {
     showToast('Fusion nicht möglich');
     return;
   }
 
-  entry.count -= 3;
-  entry.stars += 1;
-  if (entry.count === 0) {
-    // keep entry with stars for album, or remove count
-  }
+  // Three equal figures are consumed and one upgraded figure is created.
+  entry.tiers[tier] = count - 3;
+  entry.tiers[tier + 1] = (Number(entry.tiers[tier + 1]) || 0) + 1;
 
   state.fusions += 1;
-  addXP(50 + entry.stars * 20);
+  addXP(50 + (tier + 1) * 20);
   saveState();
   updateHeader();
   renderFusion();
-  showToast(`Fusion erfolgreich! Neue Stufe ★${entry.stars}`);
+  showToast(`Fusion erfolgreich! 1× ★${tier + 1} erhalten`);
 }
 
 // ---------- XP & Level ----------
@@ -472,7 +504,7 @@ function addXP(amount) {
 
 // ---------- Shop ----------
 function claimDaily() {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDateKey();
   if (state.dailyClaimed === today) {
     showToast('Heute schon abgeholt');
     return;

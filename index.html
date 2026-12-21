@@ -4,6 +4,22 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>CAMO//FORGE</title>
+  <script>
+    // Remove the previous CAMO//FORGE service worker and its stale caches.
+    // This game currently runs without an offline service worker.
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.getRegistrations().then(registrations => {
+          registrations.forEach(registration => registration.unregister());
+        }).catch(() => {});
+      });
+    }
+    if ('caches' in window) {
+      window.addEventListener('load', () => {
+        caches.keys().then(keys => Promise.all(keys.map(key => caches.delete(key)))).catch(() => {});
+      });
+    }
+  </script>
   <link rel="stylesheet" href="style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
