@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#08090c">
+  <meta name="description" content="CAMO//FORGE wird umgebaut. Wir schmieden etwas Neues.">
+  <title>CAMO//FORGE – Website im Umbau</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh; display: flex; align-items: center;
+      justify-content: center; padding: 24px; overflow: hidden;
+      background: radial-gradient(ellipse at 50% 35%, #202127 0%, #0b0c10 48%, #050609 100%);
+      color: #f5f5f5; font-family: Arial, Helvetica, sans-serif;
+    }
+    body::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .2;
+      background: linear-gradient(#ffffff08 1px, transparent 1px),
+                  linear-gradient(90deg, #ffffff08 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: linear-gradient(to bottom, black, transparent 90%);
+    }
+    .container {
+      position: relative; width: 100%; max-width: 850px; padding: 55px 25px;
+      text-align: center; border: 1px solid #393b42; border-radius: 14px;
+      background: linear-gradient(145deg, #17191e, #090a0d);
+      box-shadow: 0 25px 90px #000b;
+    }
+    .eyebrow {
+      color: #a7a9b0; font-size: 11px; font-weight: 800;
+      letter-spacing: 4px; text-transform: uppercase; margin-bottom: 20px;
+    }
+    .logo {
+      font-size: clamp(42px, 10vw, 82px); font-weight: 1000;
+      letter-spacing: -5px; text-shadow: 0 0 30px #f0c92835;
+      animation: emerge 1.2s ease-out both;
+    }
+    .logo span, h1 span { color: #f0c928; }
+    .line {
+      width: min(400px, 80%); height: 2px; margin: 20px auto;
+      background: linear-gradient(90deg, transparent, #f0c928, #fff1a0, #f0c928, transparent);
+      box-shadow: 0 0 15px #f0c92888; animation: glow 3s ease-in-out infinite;
+    }
+    .byline {
+      color: #aeb0b7; font-size: 11px; font-weight: 800;
+      letter-spacing: 5px; margin-bottom: 65px;
+    }
+    .byline span { color: #f0c928; }
+    .status {
+      display: inline-block; padding: 9px 16px; border: 1px solid #f0c92866;
+      border-radius: 4px; color: #f0c928; font-size: 11px; font-weight: 800;
+      letter-spacing: 3px; margin-bottom: 25px; background: #f0c9280d;
+    }
+    h1 {
+      font-size: clamp(30px, 7vw, 55px); font-weight: 1000;
+      letter-spacing: -2px; line-height: 1.05; margin-bottom: 20px;
+    }
+    .description {
+      max-width: 540px; margin: 0 auto; color: #a5a7af;
+      font-size: 16px; line-height: 1.8;
+    }
+    .footer {
+      margin-top: 65px; padding-top: 20px; border-top: 1px solid #ffffff15;
+      color: #666a73; font-size: 10px; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase;
+    }
+    @keyframes emerge {
+      from { opacity: 0; transform: translateY(15px); filter: blur(8px); }
+      to { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+    @keyframes glow { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
+    @media (max-width: 600px) {
+      .container { padding: 45px 20px; }
+      .byline { margin-bottom: 50px; }
+      .description { font-size: 14px; }
+      .footer { margin-top: 50px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="eyebrow">Your Camo Mastery Hub</div>
+    <div class="logo">CAMO<span>//</span>FORGE</div>
+    <div class="line"></div>
+    <div class="byline">PROD. BY <span>KAIZO</span></div>
+    <div class="status">● SYSTEM UNDER CONSTRUCTION</div>
+    <h1>WEBSITE IM<br><span>UMBAU</span></h1>
+    <p class="description">
+      Wir schmieden etwas Neues.<br>
+      CAMO//FORGE kehrt bald zurück.
+    </p>
+    <footer class="footer">CAMO//FORGE &nbsp; • &nbsp; Built for the grind</footer>
+  </main>
+</body>
+</html>
