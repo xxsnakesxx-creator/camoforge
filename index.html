@@ -1,185 +1,37 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>CAMO//FORGE</title>
-  <script>
-    // Remove the previous CAMO//FORGE service worker and its stale caches.
-    // This game currently runs without an offline service worker.
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.getRegistrations().then(registrations => {
-          registrations.forEach(registration => registration.unregister());
-        }).catch(() => {});
-      });
-    }
-    if ('caches' in window) {
-      window.addEventListener('load', () => {
-        caches.keys().then(keys => Promise.all(keys.map(key => caches.delete(key)))).catch(() => {});
-      });
-    }
-  </script>
-  <link rel="stylesheet" href="style.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#100e20">
+<title>MonsterDrop</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="spiel.js"></script>
 </head>
 <body>
-  <div id="app">
-    <!-- Header -->
-    <header class="header">
-      <div class="logo">
-        <span class="logo-main">CAMO//FORGE</span>
-        <span class="logo-sub">PROD. BY KAIZO</span>
-      </div>
-      <div class="player-stats">
-        <div class="stat credits">
-          <span class="stat-icon">⬡</span>
-          <span id="credits-display">500</span>
-        </div>
-        <div class="stat level">
-          <span class="stat-icon">★</span>
-          <span id="level-display">1</span>
-        </div>
-      </div>
-    </header>
-
-    <!-- Navigation -->
-    <nav class="nav">
-      <button class="nav-btn active" data-page="dashboard">Home</button>
-      <button class="nav-btn" data-page="crates">Kisten</button>
-      <button class="nav-btn" data-page="collection">Sammlung</button>
-      <button class="nav-btn" data-page="fusion">Fusion</button>
-      <button class="nav-btn" data-page="shop">Shop</button>
-      <button class="nav-btn" data-page="profile">Profil</button>
-    </nav>
-
-    <!-- Main Content -->
-    <main class="main">
-      <!-- Dashboard -->
-      <section id="page-dashboard" class="page active">
-        <div class="hero">
-          <h1>Willkommen, Commander</h1>
-          <p>Öffne Kisten, sammle Figuren und werde stärker.</p>
-        </div>
-        <div class="dashboard-grid">
-          <div class="card info-card">
-            <h3>Dein Fortschritt</h3>
-            <div class="xp-bar-container">
-              <div class="xp-bar" id="xp-bar"></div>
-            </div>
-            <p class="xp-text"><span id="xp-current">0</span> / <span id="xp-needed">100</span> XP</p>
-          </div>
-          <div class="card info-card">
-            <h3>Schnellaktionen</h3>
-            <button class="btn btn-primary" onclick="showPage('crates')">Kiste öffnen</button>
-            <button class="btn btn-secondary" onclick="showPage('collection')">Sammlung ansehen</button>
-          </div>
-          <div class="card info-card">
-            <h3>Letzte Funde</h3>
-            <div id="recent-finds" class="recent-list">
-              <p class="empty">Noch keine Funde</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Crates -->
-      <section id="page-crates" class="page">
-        <h2 class="page-title">Kisten öffnen</h2>
-        <div class="crates-grid" id="crates-grid">
-          <!-- Dynamically filled -->
-        </div>
-      </section>
-
-      <!-- Open Animation Modal -->
-      <div id="open-modal" class="modal hidden">
-        <div class="modal-content open-content">
-          <div id="crate-animation" class="crate-anim">
-            <div class="crate-box" id="crate-box"></div>
-          </div>
-          <div id="result-area" class="result-area hidden">
-            <div class="result-figure" id="result-figure"></div>
-            <h3 id="result-name"></h3>
-            <p id="result-rarity" class="rarity-badge"></p>
-            <p id="result-stats"></p>
-            <button class="btn btn-primary" onclick="closeOpenModal()">Weiter</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Collection -->
-      <section id="page-collection" class="page">
-        <h2 class="page-title">Sammelalbum</h2>
-        <div class="collection-filters">
-          <button class="filter-btn active" data-filter="all">Alle</button>
-          <button class="filter-btn" data-filter="owned">Besessen</button>
-          <button class="filter-btn" data-filter="missing">Fehlend</button>
-        </div>
-        <div class="collection-grid" id="collection-grid">
-          <!-- Dynamically filled -->
-        </div>
-      </section>
-
-      <!-- Fusion -->
-      <section id="page-fusion" class="page">
-        <h2 class="page-title">Fusion & Upgrade</h2>
-        <p class="page-desc">Fusiere 3 gleiche Figuren derselben Sternstufe zu einer höheren Stufe.</p>
-        <div id="fusion-list" class="fusion-list">
-          <!-- Dynamically filled -->
-        </div>
-      </section>
-
-      <!-- Shop -->
-      <section id="page-shop" class="page">
-        <h2 class="page-title">Credit-Shop</h2>
-        <p class="page-desc">Virtuelle Credits – kein Echtgeld.</p>
-        <div class="shop-grid">
-          <div class="shop-item card">
-            <h3>Tägliche Belohnung</h3>
-            <p>200 Credits</p>
-            <button class="btn btn-primary" id="daily-btn" onclick="claimDaily()">Abholen</button>
-          </div>
-          <div class="shop-item card">
-            <h3>Bonus-Pack</h3>
-            <p>500 Credits (einmalig)</p>
-            <button class="btn btn-secondary" id="bonus-btn" onclick="claimBonus()">Abholen</button>
-          </div>
-          <div class="shop-item card">
-            <h3>Tipp</h3>
-            <p>Öffne günstige Kisten, sammle und fusioniere für mehr Power und XP.</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- Profile -->
-      <section id="page-profile" class="page">
-        <h2 class="page-title">Spielerprofil</h2>
-        <div class="profile-card card">
-          <div class="profile-header">
-            <div class="avatar">CF</div>
-            <div>
-              <h3>Commander</h3>
-              <p>Level <span id="profile-level">1</span></p>
-            </div>
-          </div>
-          <div class="profile-stats">
-            <div class="p-stat"><span>Credits</span><strong id="profile-credits">500</strong></div>
-            <div class="p-stat"><span>Figuren gesamt</span><strong id="profile-total">0</strong></div>
-            <div class="p-stat"><span>Einzigartige</span><strong id="profile-unique">0</strong></div>
-            <div class="p-stat"><span>Fusionen</span><strong id="profile-fusions">0</strong></div>
-            <div class="p-stat"><span>Kisten geöffnet</span><strong id="profile-opens">0</strong></div>
-            <div class="p-stat"><span>XP</span><strong id="profile-xp">0</strong></div>
-          </div>
-          <button class="btn btn-danger" onclick="resetGame()">Spielstand zurücksetzen</button>
-        </div>
-      </section>
-    </main>
-
-    <!-- Toast -->
-    <div id="toast" class="toast hidden"></div>
-  </div>
-
-  <script src="game.js"></script>
-</body>
-</html>
+<header><strong><svg viewBox="0 0 32 32"><path fill="#bb94ff" d="M1 3l9 5q6-3 12 0l9-5-3 13q3 13-12 13T4 16Z"/><path fill="#17112d" d="M7 14l7 3q-5 7-7-3m18 0-7 3q5 7 7-3"/></svg>Monster<span>Drop</span></strong><b class="wallet"><i></i><output id="money"></output></b></header>
+<main id="play">
+<div class="stage">
+<div class="stars"></div>
+<div class="heading"><small id="number"></small><h1 id="title"></h1></div>
+<div class="carousel">
+<button id="prev" aria-label="Vorige Truhe">‹</button>
+<button id="chest" aria-label="Münzen sammeln"><img id="box" alt="" draggable="false"></button>
+<button id="next" aria-label="Nächste Truhe">›</button>
+</div>
+<div id="dots"></div>
+</div>
+<p id="hint">Tippe auf die Truhe für <b>+5 Münzen</b></p>
+<button class="gold" id="openBox">Truhe öffnen <span><i></i><b id="price"></b></span></button>
+<div class="row"><h2>Mögliche Monster</h2><button id="info">Chancen ⓘ</button></div>
+<div id="drops"></div>
+</main>
+<main id="list" hidden></main>
+<nav>
+<button class="on"><svg viewBox="0 0 24 24"><path d="M2 11V8q0-5 5-5h10q5 0 5 5v3H2v9h20v-9M9 10v5h6v-5"/></svg>Truhen</button>
+<button><svg viewBox="0 0 24 24"><path d="M3 21V10a9 8 0 0 1 18 0v11ZM7 21v-8h10v8M10 8h4"/></svg>Inventar</button>
+<button><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/></svg>Sammlung</button>
+</nav>
+<dialog id="modal"></dialog>
+<div id="toast" role="status"></div>
+</body></html>
