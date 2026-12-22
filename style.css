@@ -83,3 +83,41 @@ dialog button{width:100%;margin-top:12px;min-height:44px}
 #toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(68px + env(safe-area-inset-top));width:max-content;max-width:92vw;border-radius:14px;padding:12px;background:#090e1bf5;color:var(--sun);z-index:5;pointer-events:none}
 @media(max-width:365px){#portrait{width:34px;height:34px}#profile,.purse{font-size:13px;gap:3px}.purse{padding-right:5px}.purse img{width:19px}#open{font-size:14px;gap:3px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* Flints Sternwarte */
+[hidden]{display:none!important}
+#den{position:relative;display:flex;flex-direction:column;justify-content:space-evenly;flex:1;isolation:isolate;overflow:hidden;text-align:center;background:radial-gradient(ellipse at 50% 46%,#285d7f 0%,#132e4d 39%,#0b172e 70%,#091327);padding:14px 0}
+#den:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(1px 1px at 23% 67%,#fff,transparent) 0 0/53px 61px,radial-gradient(1.6px 1.6px at 72% 45%,#84e4ff,transparent) 0 0/113px 99px,radial-gradient(1.4px 1.4px at 62% 20%,#ffc677,transparent) 0 0/153px 173px;opacity:.72}
+.crest small{font-weight:750;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--sun)}
+.crest small:before,.crest small:after{content:'✦';padding:0 10px}
+.crest h1{font:700 40px/1.1 Georgia,serif;color:#fff4d7;margin:3px 0;text-shadow:0 2px 6px #051121}
+#rank{display:inline-block;font-size:14px;font-weight:700;color:#addff9}
+.theatre{width:100%;height:clamp(310px,46svh,470px);position:relative;display:grid;place-items:center;isolation:isolate}
+.sigil,.dais{position:absolute;border-radius:50%;pointer-events:none;z-index:-1}
+.sigil{width:72%;aspect-ratio:1;border:1px solid #ffc96f4d;outline:1px dashed #ffdd913b;outline-offset:7px;box-shadow:0 0 40px #42caff21,inset 0 0 60px #54d4ff14;background:radial-gradient(circle,#82e9fc42,transparent 71%)}
+.sigil:before,.sigil:after{content:'✧';position:absolute;top:-15px;left:calc(50% - 10px);color:var(--sun);font-size:22px;text-shadow:0 0 10px gold}
+.sigil:after{top:auto;bottom:-14px}
+.dais{width:55%;height:10%;top:calc(50% + min(24vw,127px) - 5%);background:radial-gradient(ellipse,#061734 10%,#286181 55%,#6accea 68%,#18304c 71%);box-shadow:0 5px #112c48,0 6px #be9154,0 12px 24px #020e22;outline:1px solid #ffda80}
+#model{width:57%;height:auto;touch-action:none;cursor:grab;filter:drop-shadow(0 6px 5px #00102c6b)}
+#model:active{cursor:grabbing}
+#attr{position:absolute;inset:3% 3.2%;display:grid;grid-template-columns:23% 23%;grid-template-rows:repeat(3,1fr);grid-auto-flow:column;justify-content:space-between;align-items:center;pointer-events:none}
+#attr button{pointer-events:auto;display:flex;align-items:center;flex-direction:column;padding:6px 0 9px;border-radius:18px;border:1px solid #517496;background:linear-gradient(150deg,#223d5c,#101d36);box-shadow:inset 0 1px #acd5fa24,0 4px 10px #06112466}
+#attr button:nth-child(2){translate:-8%}
+#attr button:nth-child(5){translate:8%}
+#attr img{height:clamp(28px,4.4svh,44px);width:60%;filter:drop-shadow(0 2px 2px #061022)}
+#attr strong{font-size:clamp(18px,5vw,24px);color:#ffdc8c;line-height:1.28}
+#attr span{font-size:clamp(11px,3.15vw,14px);color:#dbe9ff;font-weight:550}
+.rotator{display:flex;align-items:center;justify-content:center;gap:14px;color:#c1def3;font-size:14px}
+.rotator button{width:44px;height:44px;border-radius:50%;font-size:24px;color:var(--sun);background:#132740;border:1px solid #496583}
+.progress{margin:14px 5% 0;padding:14px 16px;border:1px solid #354969;border-radius:16px;background:#101d35e6;font-size:14px}
+.progress span{color:#8edfff;font-weight:650}
+.progress p{margin:9px 0 0;color:#ccdef4;font-size:13px}
+.track{background:#050e20;height:7px;margin-top:9px;border-radius:10px;overflow:hidden}
+#fill{height:100%;background:linear-gradient(90deg,#3899ec,#84eeff)}
+@media(max-height:740px){.crest h1{font-size:30px}.progress{padding:10px;margin-top:8px}#den{padding:8px 0}.theatre{height:300px}}
+@media(max-height:680px){
+ #den{padding:4px 0}.theatre{height:clamp(268px,44svh,300px)}
+ .progress{margin-top:4px;padding:8px}.progress p{font-size:12px;margin-top:5px}
+ .crest h1{font-size:26px}.crest small{font-size:11px}
+ #attr button{padding:4px 0 6px}
+}

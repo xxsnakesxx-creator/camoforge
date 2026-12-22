@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#10182d">
 <title>Glutflügel · Drachenabenteuer</title>
-<link rel="stylesheet" href="style.css">
-<script defer src="regeln.js"></script>
-<script defer src="spiel.js"></script>
+<link rel="stylesheet" href="style.css?v=2">
+<script defer src="regeln.js?v=2"></script>
+<script defer src="flint3d.js?v=2"></script>
+<script defer src="spiel.js?v=2"></script>
 </head>
 <body>
 <main>
@@ -34,6 +35,16 @@
 </div>
 <div id="right"></div>
 </div>
+</section>
+<section id="den" hidden aria-label="Drachenübersicht">
+<div class="crest"><small id="form"></small><h1>Flint</h1><div id="rank"></div></div>
+<div class="theatre">
+<div class="sigil"></div><div class="dais"></div>
+<canvas id="model" width="560" height="560" tabindex="0" aria-label="Flint in 3D. Zum Drehen wischen oder Pfeiltasten verwenden."></canvas>
+<div id="attr"></div>
+</div>
+<div class="rotator"><button id="turnL" aria-label="Links drehen">↶</button>Zum Drehen wischen<button id="turnR" aria-label="Rechts drehen">↷</button></div>
+<div class="progress"><div class="line"><b id="evolution"></b><span id="exp"></span></div><div class="track"><div id="fill"></div></div><p id="growth"></p></div>
 </section>
 <nav>
 <button id="adventure" class="chosen"><svg viewBox="0 0 24 24"><path d="M3 3l4 1 13 14-2 2L4 7zM14 20l6-6M21 3l-4 1-3 4 2 2 4-3zM8 14l-5 5 2 2 5-5M4 14l6 6"/></svg>Abenteuer</button>

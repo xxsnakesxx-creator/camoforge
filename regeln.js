@@ -5,21 +5,23 @@ const icons=['sword','helm','armor','boots','ring','amulet'];
 const tiers=['Gewöhnlich','Ungewöhnlich','Selten','Episch','Legendär'];
 const colors=['#d1d9e7','#72f8ab','#63cdff','#d09aff','#ffcc60'];
 const worlds=['Sonnental','Smaragdhain','Dämmerpass','Frostgrat','Glutgipfel'];
+const forms=['Drachenbaby','Glutdrache','Panzerdrache','Sterndrache','Sonnendrache'];
+const formAt=level=>Math.min(4,Math.floor(level/25));
 const start=()=>({gold:30,keys:5,xp:0,level:1,forge:1,stage:1,kills:0,
   gear:Array(6).fill(null),pending:null,hp:100,enemy:32,fire:0,last:Date.now()});
 function stats(s){
   const [a,b,c,d,e,f]=s.gear.map(item=>item?.value||0);
-  const bonus=s.level>=5?1.25:1;
+  const bonus=1+formAt(s.level)*.25;
   return {atk:Math.round((8+s.level*2+a)*bonus),armor:b+Math.floor(s.level/2),
     hp:Math.round((85+15*s.level+c)*bonus),speed:Math.min(100,d),
     crit:Math.min(75,5+e),heal:Math.min(40,f)};
 }
 function foe(s){
-  const boss=s.kills===10,scale=Math.pow(1.17,s.stage-1);
+  const boss=s.kills===10,scale=1+.21*(s.stage-1)+.004*(s.stage-1)**2;
   return {boss,hp:Math.round((boss?160:32+s.kills*3)*scale),
     atk:Math.round((boss?15:5+s.kills*.45)*scale)};
 }
-const needed=s=>20+10*s.level;
+const needed=s=>28+2*s.level;
 const cost=s=>50*s.forge;
 function draw(s){
   if(s.pending||!s.keys)return;
@@ -32,7 +34,10 @@ function draw(s){
 }
 function sell(s,item){
   s.gold+=item.level*3+5+item.tier*4;
-  s.xp+=10+item.tier*3;
+  gain(s,10+item.tier*3);
+}
+function gain(s,amount){
+  s.xp+=amount;
   while(s.xp>=needed(s)){s.xp-=needed(s);s.level++;s.hp=stats(s).hp}
 }
 function decide(s,equip){
@@ -58,6 +63,7 @@ function strike(s,fire=false){
   if(boss){s.stage++;s.kills=0;s.hp=p.hp}
   else{s.kills++;s.hp=Math.min(p.hp,s.hp+Math.ceil(p.hp*.1))}
   s.enemy=foe(s).hp;
+  gain(s,boss?20:5);
   return {hit,crit,gold,boss};
 }
 function counter(s){
