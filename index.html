@@ -3,55 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#10182d">
-<title>Glutflügel · Drachenabenteuer</title>
-<link rel="stylesheet" href="style.css?v=2">
-<script defer src="regeln.js?v=2"></script>
-<script defer src="flint3d.js?v=2"></script>
-<script defer src="spiel.js?v=2"></script>
+<meta name="theme-color" content="#050c16">
+<title>Beyond Orbit · Asterion</title>
+<link href="style.css" rel="stylesheet">
+<script defer src="engine.js"></script>
+<script defer src="game.js"></script>
 </head>
 <body>
 <main>
 <header>
-<button id="profile"><img id="portrait" src="assets/held.webp" alt=""><span>Flint <b id="level"></b><meter id="xp" value="0" max="10"></meter></span></button>
-<div class="purse"><img src="assets/gold.webp" alt="Gold"><strong id="gold"></strong></div>
-<div class="purse"><img src="assets/key.webp" alt="Schlüssel"><strong id="keys"></strong></div>
-<button id="help" aria-label="Spielhilfe">?</button>
+<div class="brand"><svg viewBox="0 0 54 40"><circle cx="27" cy="20" r="16"/><ellipse cx="27" cy="20" rx="26" ry="5" transform="rotate(-21 27 20)"/></svg>BEYOND ORBIT<button data-a="settings" aria-label="Einstellungen" id="settings"></button></div>
+<div class="resources">
+<button data-a="trade"><img src="assets/coin.webp" alt="Credits"><span><strong id="money">0</strong><small id="cashRate"></small></span></button>
+<button data-a="stock"><img id="resource" src="assets/ore.svg" alt="Lager"><span><strong id="stored">0</strong><small id="mined"></small></span></button>
+<button data-a="power"><svg viewBox="0 0 28 40"><path fill="#ffc32d" d="M17 0 1 24h11L8 40l19-25H16L22 0Z"/></svg><span><strong id="energy">6/6</strong><small>MW</small></span></button>
+</div>
 </header>
-<section id="field" aria-label="Automatischer Kampf">
-<div class="world"><h1 id="area"></h1><div id="trail"></div></div>
-<div id="hero" class="unit"><div class="hp"><span id="myhp"></span></div><img id="dragon" alt="Flint"></div>
-<div id="foe" class="unit"><div class="hp"><span id="theirhp"></span></div><img id="enemy" alt="Gegner"></div>
-<div id="notice"></div>
-<div class="actions"><span id="auto">Autokampf</span><button id="fire">Feueratem</button></div>
-</section>
-<section class="equipment">
-<div class="line"><h2>Ausrüstung</h2><button id="power" aria-label="Kampfkraft und Werte"></button></div>
-<div class="rack">
-<div id="left"></div>
-<div class="center">
-<button id="chest" aria-label="Truhe öffnen"><img src="assets/chest.webp" alt=""></button>
-<button id="open">Öffnen <img src="assets/key.webp" alt="Schlüssel"> 1</button>
+<section id="space">
+<div id="map">
+<svg id="rail" viewBox="0 0 400 500" preserveAspectRatio="none"><defs><path stroke-linecap="butt" id="path" d="M86 134 L86 191 L150 220 L150 258 L279 292"/></defs>
+<use href="#path" stroke="#01060a" stroke-width="16" transform="translate(0 6)"/><use href="#path" stroke="#a8acb4" stroke-width="14"/><use href="#path" stroke="#262832" stroke-width="11"/><use href="#path" stroke="#bd8947" stroke-width="10" stroke-dasharray="1 9"/><g id="rocks"></g><g id="output"><path d="M296 298 L253 334 L207 334" stroke="#151924" stroke-width="14"/><path id="outpath" d="M296 298 L253 334 L207 334" stroke="#97a4ad" stroke-width="9"/><path d="M296 298 L253 334 L207 334" stroke="#2b3240" stroke-width="6"/><image id="ingot" href="assets/bars.webp" width="13" height="10"/></g></svg>
+<div id="plots"></div>
+<button data-a="vein" id="vein" aria-label="Erzader sammeln" hidden>✦</button>
 </div>
-<div id="right"></div>
-</div>
+<div class="place"><span id="place"></span></div>
+<button data-a="queue" id="work" hidden></button>
+<button id="boost" data-a="boost"></button>
 </section>
-<section id="den" hidden aria-label="Drachenübersicht">
-<div class="crest"><small id="form"></small><h1>Flint</h1><div id="rank"></div></div>
-<div class="theatre">
-<div class="sigil"></div><div class="dais"></div>
-<canvas id="model" width="560" height="560" tabindex="0" aria-label="Flint in 3D. Zum Drehen wischen oder Pfeiltasten verwenden."></canvas>
-<div id="attr"></div>
-</div>
-<div class="rotator"><button id="turnL" aria-label="Links drehen">↶</button>Zum Drehen wischen<button id="turnR" aria-label="Rechts drehen">↷</button></div>
-<div class="progress"><div class="line"><b id="evolution"></b><span id="exp"></span></div><div class="track"><div id="fill"></div></div><p id="growth"></p></div>
-</section>
-<nav>
-<button id="adventure" class="chosen"><svg viewBox="0 0 24 24"><path d="M3 3l4 1 13 14-2 2L4 7zM14 20l6-6M21 3l-4 1-3 4 2 2 4-3zM8 14l-5 5 2 2 5-5M4 14l6 6"/></svg>Abenteuer</button>
-<button id="stats"><svg viewBox="0 0 24 24"><path d="M2 3l6 4 4-3 4 3 6-4-3 9-1 6-6 3-6-3-1-6zM7 11l2 2m8-2-2 2M10 17h4"/></svg>Drache</button>
-<button id="forge"><svg viewBox="0 0 24 24"><path d="M3 6l5-4 7 6-5 5-7-7zM13 11l8 8-2 2-8-8M2 21h10M4 18h6"/></svg>Schmiede</button>
-</nav>
+<section id="card"></section>
+<nav id="nav"></nav>
+<section id="page" hidden></section>
 </main>
-<dialog id="panel"></dialog>
-<div id="toast" role="status"></div>
+<dialog id="dialog"></dialog><div id="toast" role="status"></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
 </body></html>
