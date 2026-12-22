@@ -40,17 +40,20 @@ function change(n){
   $('price').textContent=cost;
   $('box').src='assets/'+selected+'.webp';
   document.body.style.setProperty('--glow',glow);
-  $('dots').innerHTML=cases.map((_,i)=>'<b class="'+(selected===i?'active':'')+'"></b>').join('');
-  $('drops').innerHTML=chances.map((x,i)=>card(i,'<span>'+percent(x)+'</span>')).join('');
+  document.body.dataset.scene=selected;
+  $('dots').innerHTML=cases.map((_,i)=>'<button aria-label="'+cases[i][0]+'" aria-pressed="'+(selected===i)+'" data-case="'+i+'"><img alt="" src="assets/'+i+'.webp"></button>').join('');
+  $('drops').innerHTML=chances.map((x,i)=>card(i,monsters[i][0]+'<span>'+percent(x)+'</span>')).join('');
 }
 function percent(n){return n.toLocaleString('de-DE')+'%'}
 function show(html){
+  if(!html.startsWith('<small>'))$('modal').style.removeProperty('--rarity');
   $('modal').innerHTML=html+'<button id="closeDialog">Schließen</button>';
   $('closeDialog').onclick=()=>$('modal').close();
   if(!$('modal').open)$('modal').showModal();
 }
 function detail(i,drop=''){
   const [name,rarity,color,value]=monsters[i], count=state.counts[i];
+  $('modal').style.setProperty('--rarity',color);
   show('<small>'+(drop||'MONSTER #0'+(i+1))+'</small>'+picture(i)+'<h1>'+name+'</h1><b style="color:'+color+'">'+rarity+'</b><p>'+count+' im Inventar · Wert '+value+' Münzen</p>'+
     (count>1?'<button class="gold" id="sell">1 Duplikat verkaufen (+'+value+')</button>':''));
   if($('sell'))$('sell').onclick=()=>{
@@ -67,6 +70,11 @@ function render(){
   const value=state.counts.reduce((a,b,i)=>a+b*monsters[i][3],0);
   $('list').innerHTML=page===1?'<h1>Inventar</h1><p>'+total+' Monster · '+value+' Münzen Gesamtwert</p><p>'+(total?'Tippe auf ein Monster, um Duplikate zu verkaufen.':'Öffne deine erste Truhe!')+'</p>':
     '<h1>Sammlung</h1><p>'+state.seen.filter(Boolean).length+' von 6 entdeckt · '+state.opened+' Truhen geöffnet</p>';
+  if(page===2) $('list').innerHTML+='<progress aria-label="Entdeckte Monster" max="6" value="'+state.seen.filter(Boolean).length+'"></progress>';
+  if(page===1&&!total){
+    $('list').innerHTML+='<div class="empty"><img src="assets/0.webp" alt=""><button class="gold" id="start">Zu den Truhen</button></div>';
+    $('start').onclick=()=>{page=0;render()};
+  }
   $('list').innerHTML+='<div id="grid">'+monsters.map(([name,r],i)=>{
     if(page===1&&!state.counts[i])return '';
     return card(i,(state.seen[i]?name:'???')+'<span>'+r+'</span>'+(page===1?'× '+state.counts[i]:''),!state.seen[i]);
@@ -76,9 +84,11 @@ $('prev').onclick=()=>change(-1);
 $('next').onclick=()=>change(1);
 $('chest').onclick=e=>{
   state.coins+=5;save();
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    $('box').animate([{transform:'scale(.91)'},{transform:'scale(1.05)'},{transform:'scale(1)'}],{duration:240});
   const plus=document.createElement('b');
   plus.className='plus';plus.textContent='+5';
-  plus.style.left=e.clientX+'px';plus.style.top=e.clientY+'px';
+  plus.style.left=(e.clientX-12)+'px';plus.style.top=(e.clientY-30)+'px';
   document.body.append(plus);setTimeout(()=>plus.remove(),760);
 };
 $('openBox').onclick=()=>{
@@ -100,12 +110,14 @@ $('openBox').onclick=()=>{
   dialog.onclose=()=>clearInterval(spin);
 };
 $('info').onclick=()=>show('<h2>'+cases[selected][0]+'</h2><p>Pro Öffnung erhältst du ein Monster. Jede Ziehung ist unabhängig.</p>'+monsters.map(([n,r,c],i)=>'<div class="row"><b style="color:'+c+'">'+n+'</b>'+r+' <b>'+percent(cases[selected][3][i])+'</b></div>').join(''));
-document.querySelectorAll('nav button').forEach((el,i)=>el.onclick=()=>{page=i;render()});
+document.querySelectorAll('nav button').forEach((el,i)=>el.onclick=()=>{page=i;render();window.scrollTo(0,0)});
 document.addEventListener('click',e=>{
+  const choice=e.target.closest('[data-case]');
+  if(choice) change(Number(choice.dataset.case)-selected);
   const button=e.target.closest('[data-id]');
   if(button)detail(Number(button.dataset.id));
 });
-for(let i=0;i<55;i++){
+for(let i=0;i<25;i++){
   const star=document.createElement('em');
   star.textContent=i%6?'·':'✦';
   star.style.cssText='left:'+Math.random()*98+'%;top:'+Math.random()*95+'%;animation-delay:-'+Math.random()*2+'s;font-size:'+(8+Math.random()*12)+'px';

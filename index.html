@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#100e20">
+<meta name="theme-color" content="#0f0d20">
 <title>MonsterDrop</title>
-<link rel="stylesheet" href="style.css">
-<script defer src="spiel.js"></script>
+<link rel="stylesheet" href="style.css?v=2">
+<script defer src="spiel.js?v=2"></script>
 </head>
 <body>
 <header><strong><svg viewBox="0 0 32 32"><path fill="#bb94ff" d="M1 3l9 5q6-3 12 0l9-5-3 13q3 13-12 13T4 16Z"/><path fill="#17112d" d="M7 14l7 3q-5 7-7-3m18 0-7 3q5 7 7-3"/></svg>Monster<span>Drop</span></strong><b class="wallet"><i></i><output id="money"></output></b></header>
 <main id="play">
 <div class="stage">
-<div class="stars"></div>
+<div class="forest"></div><div class="stars" aria-hidden="true"></div>
 <div class="heading"><small id="number"></small><h1 id="title"></h1></div>
 <div class="carousel">
 <button id="prev" aria-label="Vorige Truhe">‹</button>
@@ -21,13 +21,13 @@
 </div>
 <div id="dots"></div>
 </div>
-<p id="hint">Tippe auf die Truhe für <b>+5 Münzen</b></p>
+<p id="hint"><b>+5 <i></i></b> pro Tipp auf die Truhe</p>
 <button class="gold" id="openBox">Truhe öffnen <span><i></i><b id="price"></b></span></button>
-<div class="row"><h2>Mögliche Monster</h2><button id="info">Chancen ⓘ</button></div>
+<div class="row"><h2>Truheninhalt</h2><button id="info">Chancen ⓘ</button></div>
 <div id="drops"></div>
 </main>
 <main id="list" hidden></main>
-<nav>
+<nav aria-label="Spielbereiche">
 <button class="on"><svg viewBox="0 0 24 24"><path d="M2 11V8q0-5 5-5h10q5 0 5 5v3H2v9h20v-9M9 10v5h6v-5"/></svg>Truhen</button>
 <button><svg viewBox="0 0 24 24"><path d="M3 21V10a9 8 0 0 1 18 0v11ZM7 21v-8h10v8M10 8h4"/></svg>Inventar</button>
 <button><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/></svg>Sammlung</button>
